@@ -1,0 +1,8 @@
+Datum,ID testa,Naziv,Status,Broj pokušaja,Trajanje (s)
+2026-08-07T09:46:14.543Z,TC-007,TC-007: Podnošenje zahtjeva za godišnji odmor,PAO,3,18.5
+2026-08-07T09:46:14.543Z,TC-001,TC-001: Uspješna prijava sa validnim podacima @smoke,PROŠAO,1,5.1
+2026-08-07T09:46:14.543Z,TC-002,TC-002: Prijava sa neispravnom lozinkom,PROŠAO,1,4.1
+2026-08-07T09:46:14.543Z,TC-009,TC-009: Odjava iz aplikacije,PROŠAO,1,5.4
+2026-08-07T09:46:14.543Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PROŠAO,1,12.9
+2026-08-07T09:46:14.543Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,6.5
+2026-08-07T09:46:14.543Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,15.6
