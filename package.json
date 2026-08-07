@@ -7,7 +7,8 @@
     "test:headed": "playwright test --headed",
     "test:smoke": "playwright test --grep @smoke",
     "test:report": "playwright show-report",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "record:history": "node scripts/record-history.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

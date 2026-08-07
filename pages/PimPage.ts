@@ -28,14 +28,16 @@ export class PimPage extends BasePage {
     this.saveButton = page.getByRole('button', { name: 'Save' });
     this.employeeNameSearchInput = page.getByPlaceholder('Type for hints...').first();
     this.searchButton = page.getByRole('button', { name: 'Search' });
-    this.tableRows = page.locator('.oxd-table-row');
-    this.checkboxFirstRow = page.locator('.oxd-table-row .oxd-checkbox-wrapper').first();
+    // Skopirano samo na tijelo tabele (bez zaglavlja), da se izbjegne lažno pozitivan rezultat
+    this.tableRows = page.locator('.oxd-table-body .oxd-table-row');
+    this.checkboxFirstRow = this.tableRows.first().locator('.oxd-checkbox-wrapper');
     this.deleteSelectedButton = page.getByRole('button', { name: 'Delete Selected' });
     this.confirmDeleteButton = page.getByRole('button', { name: 'Yes, Delete' });
   }
 
   async openPimModule() {
     await this.pimMenuLink.click();
+    await this.page.waitForLoadState('networkidle');
   }
 
   async addEmployee(firstName: string, lastName: string, employeeId?: string) {
@@ -46,20 +48,37 @@ export class PimPage extends BasePage {
       await this.employeeIdInput.fill(employeeId);
     }
     await this.saveButton.click();
+    // Sačekaj da se profil zaposlenika stvarno otvori (potvrda da je save uspio)
+    await this.page.waitForURL(/viewPersonalDetails/, { timeout: 15000 });
   }
 
   async searchEmployee(name: string) {
     await this.employeeNameSearchInput.fill(name);
     await this.searchButton.click();
+    await this.page.waitForLoadState('networkidle');
+  }
+
+  /**
+   * Vraća true ako postoji makar jedan red sa podacima (ne samo prazno zaglavlje).
+   * Koristi race između stvarnog reda i poruke "No Records Found" da se izbjegne
+   * lažno pozitivan rezultat kad tabela nema podataka.
+   */
+  async hasResults(): Promise<boolean> {
+    const noRecords = this.page.getByText('No Records Found');
+    await Promise.race([
+      this.tableRows.first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {}),
+      noRecords.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {}),
+    ]);
+    return (await this.tableRows.count()) > 0;
   }
 
   async expectResultsFound() {
-    await expect(this.tableRows.first()).toBeVisible();
-    expect(await this.tableRows.count()).toBeGreaterThan(0);
+    expect(await this.hasResults(), 'Očekivan je barem jedan red sa podacima u tabeli').toBe(true);
   }
 
   async deleteFirstResult() {
     await this.checkboxFirstRow.click();
+    await expect(this.deleteSelectedButton).toBeVisible({ timeout: 10000 });
     await this.deleteSelectedButton.click();
     await this.confirmDeleteButton.click();
   }

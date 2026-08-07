@@ -56,6 +56,24 @@ npm run test:report
 
 Testovi se automatski izvršavaju putem GitHub Actions pri svakom `push` na `main` granu i pri svakom `pull request`-u (vidi `.github/workflows/playwright.yml`). Izvještaji (HTML, JUnit, screenshot-ovi, video zapisi neuspjelih testova) čuvaju se kao artefakti 14 dana.
 
+## Automatska evidencija rezultata (test-history.csv / run-history.csv)
+
+Nakon svakog izvršavanja u CI/CD pipeline-u, skripta `scripts/record-history.js` automatski:
+
+1. Pročita `results/results.json` (JSON izvještaj koji Playwright sam generiše)
+2. Dopiše po jedan red za **svaki testni slučaj** u `test-history.csv` (datum, ID testa, status, broj pokušaja, trajanje)
+3. Dopiše jedan sažeti red za **cijeli run** u `run-history.csv` (ukupno/prošlo/palo/flaky/trajanje)
+4. Pipeline sam commit-uje ta dva CSV fajla nazad u repozitorij (`chore: automatski upis rezultata testiranja`)
+
+Rezultat: nakon nekoliko push-eva, `test-history.csv` i `run-history.csv` u tvom repozitoriju postaju **žива, rastuća evidencija** — otvoriš ih direktno na GitHub-u (renderuju se kao tabela) ili ih preuzmeš i otvoriš u Excelu/Google Sheets-u. Ne treba ništa ručno upisivati za automatizovane testove.
+
+Da to isto uradiš i lokalno, nakon `npm test` pokreni:
+```bash
+npm run record:history
+```
+
+**Napomena:** ovo je namjerno jednostavan CSV pristup (bez vanjskih biblioteka), a ne direktan upis u `.xlsx` — CSV se pouzdano generiše iz CI okruženja i lako se otvara u bilo kom alatu za tabele.
+
 ## Pokriveni testni slučajevi
 
 | ID     | Naziv                                   | Fajl              |

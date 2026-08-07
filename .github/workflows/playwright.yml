@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   test:
     timeout-minutes: 30
@@ -26,6 +29,29 @@ jobs:
 
       - name: Pokretanje testova
         run: npx playwright test
+        continue-on-error: true
+        id: run_tests
+
+      - name: Upisivanje rezultata u test-history.csv i run-history.csv
+        if: always()
+        run: npm run record:history
+
+      - name: Commit i push ažuriranih CSV tabela nazad u repozitorij
+        if: always()
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add test-history.csv run-history.csv
+          git diff --staged --quiet || git commit -m "chore: automatski upis rezultata testiranja [skip ci]"
+          git push
+
+      - name: Provjera da li su testovi zaista prošli
+        if: always()
+        run: |
+          if [ "${{ steps.run_tests.outcome }}" != "success" ]; then
+            echo "Testovi nisu svi prošli - vidi 'Pokretanje testova' korak iznad."
+            exit 1
+          fi
 
       - name: Objavljivanje HTML izvještaja
         if: always()
