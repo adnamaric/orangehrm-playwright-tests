@@ -1,0 +1,44 @@
+name: Playwright testovi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalacija zavisnosti
+        run: npm ci
+
+      - name: Instalacija Playwright pregledača
+        run: npx playwright install --with-deps chromium
+
+      - name: Pokretanje testova
+        run: npx playwright test
+
+      - name: Objavljivanje HTML izvještaja
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Objavljivanje JUnit izvještaja
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-report
+          path: results/
+          retention-days: 14
