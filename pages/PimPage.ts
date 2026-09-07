@@ -22,9 +22,10 @@ export class PimPage extends BasePage {
     super(page);
     this.pimMenuLink = page.getByRole('link', { name: 'PIM' });
     this.addEmployeeButton = page.getByRole('button', { name: 'Add' });
-    this.firstNameInput = page.getByPlaceholder('First Name');
-    this.lastNameInput = page.getByPlaceholder('Last Name');
-    this.employeeIdInput = page.locator('.oxd-input').nth(2);
+    this.firstNameInput = page.locator('input[name="firstName"]');
+    this.lastNameInput = page.locator('input[name="lastName"]');
+    // Employee ID polje je jedino input.oxd-input bez name atributa na Add Employee formi
+    this.employeeIdInput = page.locator('input.oxd-input:not([name])');
     this.saveButton = page.getByRole('button', { name: 'Save' });
     this.employeeNameSearchInput = page.getByPlaceholder('Type for hints...').first();
     this.searchButton = page.getByRole('button', { name: 'Search' });
@@ -36,20 +37,131 @@ export class PimPage extends BasePage {
   }
 
   async openPimModule() {
+    await this.pimMenuLink.waitFor({ state: 'visible', timeout: 30000 });
     await this.pimMenuLink.click();
+    await this.page.waitForLoadState('domcontentloaded');
     await this.page.waitForLoadState('networkidle');
   }
 
   async addEmployee(firstName: string, lastName: string, employeeId?: string) {
     await this.addEmployeeButton.click();
+    await this.page.waitForLoadState('domcontentloaded');
     await this.firstNameInput.fill(firstName);
     await this.lastNameInput.fill(lastName);
     if (employeeId) {
+      await this.employeeIdInput.click({ clickCount: 3 });
       await this.employeeIdInput.fill(employeeId);
     }
     await this.saveButton.click();
-    // Sačekaj da se profil zaposlenika stvarno otvori (potvrda da je save uspio)
-    await this.page.waitForURL(/viewPersonalDetails/, { timeout: 15000 });
+    await this.page.waitForURL(/viewPersonalDetails/, { timeout: 30000 });
+  }
+
+  /**
+   * Dodaje zaposlenika I ISTOVREMENO mu kreira login nalog (username/password),
+   * koristeći prekidač "Create Login Details" koji se nalazi na istoj
+   * "Add Employee" stranici (jednostavnija alternativa odvojenom kreiranju
+   * naloga preko Admin > User Management, koje radi UserManagementPage klasa).
+   *
+   * @param employeeId - opcionalno; ako se ne proslijedi, OrangeHRM sam predloži
+   *   sljedeći slobodni ID, ALI taj prijedlog zna kolidirati sa već postojećim
+   *   zaposlenikom (pogotovo na dijeljenom demo sajtu) i izazvati grešku
+   *   "Employee Id already exists". Proslijedi jedinstvenu vrijednost
+   *   (npr. sa timestamp-om) da to izbjegneš.
+   */
+  async addEmployeeWithLogin(
+    firstName: string,
+    lastName: string,
+    username: string,
+    password: string,
+    employeeId?: string
+  ) {
+    await this.addEmployeeButton.click();
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.firstNameInput.fill(firstName);
+    await this.lastNameInput.fill(lastName);
+
+    if (employeeId) {
+      // Koristimo dinamički locator OVDJE (ne property iz konstruktora) jer
+      // u ovom trenutku na stranici postoji TAČNO jedan input bez name atributa
+      // (Employee ID). Nakon toggle-a za login detalje pojavljuju se novi inputi
+      // bez name atributa (username) pa bi konstruktorski locator bio ambivalentan.
+      const empIdField = this.page.locator('input.oxd-input').nth(3);
+      await empIdField.click({ clickCount: 3 });
+      await empIdField.fill(employeeId);
+    }
+
+    await this.enableCreateLoginDetails();
+
+    const usernameInput = this.page.locator('input[autocomplete="off"]').first();
+    await usernameInput.waitFor({ state: 'visible', timeout: 10000 });
+    await usernameInput.fill(username);
+
+    const passwordInputs = this.page.locator('input[type="password"]');
+    await passwordInputs.nth(0).fill(password);
+    await passwordInputs.nth(1).fill(password);
+
+    await this.saveButton.click();
+
+    const duplicateIdError = this.page.getByText(/already exists/i);
+    await Promise.race([
+      this.page.waitForURL(/viewPersonalDetails/, { timeout: 30000 }),
+      duplicateIdError.waitFor({ state: 'visible', timeout: 30000 }).then(() => {
+        throw new Error('Employee Id already exists - proslijedi drugačiji employeeId.');
+      }),
+    ]);
+  }
+
+  /**
+   * Aktivira prekidač "Create Login Details" isprobavajući redom nekoliko
+   * poznatih načina na koje OrangeHRM implementira ovakve UI prekidače,
+   * i nakon SVAKOG pokušaja provjerava da li se username polje stvarno
+   * pojavilo - tek tada smatra pokušaj uspješnim.
+   *
+   * Ovo je namjerno napravljeno otporno na varijacije u markupu (npr. ako
+   * je prekidač implementiran kao pravi <input type="checkbox">, kao
+   * pristupačni role="switch", ili kao obični <div> sa onClick handlerom),
+   * jer force-klik na pogrešan/prekriven element ne baca grešku, samo
+   * tiho ne uradi ništa - što je tačno ono što se desilo u prvom pokušaju.
+   */
+  private async enableCreateLoginDetails() {
+    const candidates: Locator[] = [
+      // Tačna struktura potvrđena u DOM-u:
+      // .oxd-form-row.user-form-header (sadrži tekst "Create Login Details")
+      //   > div.oxd-switch-wrapper > label > input[type=checkbox] + span.oxd-switch-input
+      this.page
+        .locator('.oxd-form-row.user-form-header', { hasText: 'Create Login Details' })
+        .locator('label'),
+      this.page.getByRole('switch'),
+      this.page.locator('.oxd-switch-wrapper .oxd-switch-input'),
+      this.page.locator('.oxd-form-row', { hasText: 'Create Login Details' }).locator('.oxd-switch-wrapper'),
+      this.page.locator('div.oxd-switch-wrapper'),
+    ];
+
+    for (const candidate of candidates) {
+      const el = candidate.first();
+      if ((await el.count()) === 0) continue;
+
+      try {
+        await el.scrollIntoViewIfNeeded();
+        // Prvo probaj normalan klik (Playwright provjerava da element stvarno
+        // "prima" klikove); ako to ne uspije zbog overlay-a, probaj force.
+        await el.click({ timeout: 2000 }).catch(() => el.click({ force: true, timeout: 2000 }));
+      } catch {
+        continue; // ovaj kandidat ne postoji/nije klikljiv, probaj sljedeći
+      }
+
+      const appeared = await this.page
+        .locator('input[autocomplete="off"]')
+        .first()
+        .isVisible({ timeout: 1500 })
+        .catch(() => false);
+      if (appeared) return; // uspjeh - polja su se pojavila
+    }
+
+    throw new Error(
+      'Nije uspjelo aktivirati "Create Login Details" prekidač ni jednim od poznatih selektora. ' +
+      'Pokreni "npx playwright codegen <URL>" i klikni ručno na prekidač da dobiješ tačan selektor.'
+    );
   }
 
   async searchEmployee(name: string) {

@@ -23,13 +23,18 @@ export class LoginPage extends BasePage {
   }
 
   async login(username: string, password: string) {
+    // Sačekaj da login forma bude stvarno interaktivna
+    // (demo sajt ponekad reinicijalizuje Vue komponentu nakon prvog rendera)
+    await this.usernameInput.waitFor({ state: 'visible', timeout: 30000 });
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
 
   async logout() {
+    await this.userDropdown.waitFor({ state: 'visible', timeout: 30000 });
     await this.userDropdown.click();
+    await this.logoutLink.waitFor({ state: 'visible', timeout: 10000 });
     await this.logoutLink.click();
   }
 
