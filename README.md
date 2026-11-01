@@ -1,6 +1,5 @@
 # OrangeHRM – Automatizirani testni projekat (Playwright + TypeScript)
 
-
 [![Playwright Tests](../../actions/workflows/playwright.yml/badge.svg)](../../actions/workflows/playwright.yml)
 
 Projekat automatizira testiranje web aplikacije **OrangeHRM** (demo instanca
@@ -23,19 +22,21 @@ orangehrm-playwright-tests/
 │   ├── LeavePage.ts
 │   ├── UserManagementPage.ts
 │   ├── BuzzPage.ts                    # Objave, lajkovi, komentari
-│   └── TimesheetPage.ts               # Kreiranje i uređivanje timesheeta
+│   ├── TimesheetPage.ts               # Kreiranje i uređivanje timesheeta
+│   └── ClaimPage.ts                   # Claim: Submit Claim, My Claims, Employee Claims, odobravanje
 ├── tests/
 │   ├── login.spec.ts                  # TC-001, TC-002, TC-009
 │   ├── pim.spec.ts                    # TC-003, TC-004, TC-010
 │   ├── leave.spec.ts                  # TC-007
-│   └── onboarding.spec.ts             # TC-013 / TC-014 (serijski scenarij u 3 koraka)
+│   ├── onboarding.spec.ts             # TC-013 / TC-014 (objedinjeni scenarij u jednom testu)
+│   └── claim.spec.ts                  # TC-015 (zahtjev za smještaj, odobravanje)
 ├── scripts/record-history.js          # Upisuje rezultate u CSV historiju
 ├── playwright.config.ts
 └── package.json
 ```
 
-U projektu je ukupno **10 automatiziranih testova u 4 datoteke**, koji pokrivaju **9 testnih slučajeva**
-(TC-001, TC-002, TC-003, TC-004, TC-007, TC-009, TC-010, TC-013, TC-014).
+U projektu je ukupno **9 automatiziranih testova u 5 datoteka**, koji pokrivaju **10 testnih slučajeva**
+(TC-001, TC-002, TC-003, TC-004, TC-007, TC-009, TC-010, TC-013, TC-014, TC-015).
 
 ## Pokrivenost testnih slučajeva
 
@@ -50,6 +51,12 @@ U projektu je ukupno **10 automatiziranih testova u 4 datoteke**, koji pokrivaju
 | TC-010 | Brisanje zaposlenika | pim.spec.ts |
 | TC-013 | Onboarding: Buzz objava dobrodošlice, lajk i komentar novog korisnika | onboarding.spec.ts |
 | TC-014 | Kreiranje timesheeta za novog zaposlenika (projekt Apache, aktivnost Implementation) | onboarding.spec.ts |
+| TC-015 | Claim: zaposlenik predaje zahtjev za smještaj (Accommodation, 300 USD), admin ga odobrava (status Paid) | claim.spec.ts |
+
+### Claim scenarij (TC-015)
+1. Admin kreira zaposlenika sa login nalogom i odjavljuje se.
+2. Zaposlenik se prijavljuje, u Claim modulu kreira zahtjev (Event: Accommodation), dodaje trošak (iznos 300 i napomena) i predaje ga; u My Claims status je Submitted.
+3. Admin u Employee Claims pronalazi zahtjev (pretraga po imenu i Employee ID-u), odobrava ga i provjerava da je status Paid.
 
 ### Onboarding scenarij (TC-013 / TC-014)
 1. Admin kreira zaposlenika sa Create Login Details (jedinstveni Employee ID, username, lozinka) i odmah mu kreira timesheet.
@@ -74,6 +81,8 @@ Pokretanje jedne datoteke (Windows napomena: `npm test <datoteka>` ne prosljeđu
 ```bash
 npx playwright test tests/onboarding.spec.ts --headed
 ```
+
+Za stabilnije lokalno izvršavanje na dijeljenoj demo instanci koristi se jedan worker: `npx playwright test --workers=1`.
 
 ## CI/CD pipeline
 
