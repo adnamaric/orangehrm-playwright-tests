@@ -1,89 +1,104 @@
-# OrangeHRM Playwright Test Suite
+# OrangeHRM – Automatizirani testni projekat (Playwright + TypeScript)
 
-Automatizirani testni projekat za OrangeHRM demo aplikaciju, izrađen za seminarski rad iz predmeta **Obezbjeđenje kvaliteta softvera** (Fakultet informacijskih tehnologija, Univerzitet "Džemal Bijedić" u Mostaru).
+Seminarski rad iz predmeta **Obezbjeđenje kvaliteta softvera**
+Univerzitet „Džemal Bijedić“ u Mostaru, Fakultet informacijskih tehnologija
+Student: **Adna Marić (IM240005)** · Mentor: **Ahmet Mulalić**
 
-**Tehnologije:** Playwright, TypeScript, Page Object Model, GitHub Actions.
+[![Playwright Tests](../../actions/workflows/playwright.yml/badge.svg)](../../actions/workflows/playwright.yml)
+
+Projekat automatizira testiranje web aplikacije **OrangeHRM** (demo instanca
+https://opensource-demo.orangehrmlive.com, korisnik `Admin` / `admin123`)
+pomoću **Playwright Test + TypeScript** uz **Page Object Model (POM)** i
+**CI/CD pipeline** na GitHub Actions.
 
 ## Struktura projekta
 
 ```
 orangehrm-playwright-tests/
-├── pages/                  # Page Object klase
-│   ├── BasePage.ts
-│   ├── LoginPage.ts
-│   ├── PimPage.ts
-│   └── LeavePage.ts
-├── tests/                  # Test skriptovi
-│   ├── login.spec.ts       # TC-001, TC-002, TC-009
-│   ├── pim.spec.ts         # TC-003, TC-004, TC-010
-│   └── leave.spec.ts       # TC-007
+├── .github/workflows/playwright.yml   # CI/CD pipeline
 ├── fixtures/
-│   └── test-data.ts        # Centralizovani testni podaci
-├── .github/workflows/
-│   └── playwright.yml      # CI/CD pipeline (GitHub Actions)
+│   ├── test-data.ts                   # Zajednički testni podaci
+│   └── onboarding-data.ts             # Podaci za onboarding (jedinstveni ID, username, poruke)
+├── pages/                             # Page Object klase
+│   ├── BasePage.ts                    # Zajedničke metode (navigacija, klik, čekanje)
+│   ├── LoginPage.ts
+│   ├── PimPage.ts                     # Zaposlenici (dodavanje, pretraga, brisanje, Create Login Details)
+│   ├── LeavePage.ts
+│   ├── UserManagementPage.ts
+│   ├── BuzzPage.ts                    # Objave, lajkovi, komentari
+│   └── TimesheetPage.ts               # Kreiranje i uređivanje timesheeta
+├── tests/
+│   ├── login.spec.ts                  # TC-001, TC-002, TC-009
+│   ├── pim.spec.ts                    # TC-003, TC-004, TC-010
+│   ├── leave.spec.ts                  # TC-007
+│   └── onboarding.spec.ts             # TC-013 / TC-014 (serijski scenarij u 3 koraka)
+├── scripts/record-history.js          # Upisuje rezultate u CSV historiju
 ├── playwright.config.ts
-├── tsconfig.json
 └── package.json
 ```
 
-## Instalacija
+U projektu je ukupno **10 automatiziranih testova u 4 datoteke**, koji pokrivaju **9 testnih slučajeva**
+(TC-001, TC-002, TC-003, TC-004, TC-007, TC-009, TC-010, TC-013, TC-014).
+
+## Pokrivenost testnih slučajeva
+
+| TC | Opis | Datoteka |
+|----|------|----------|
+| TC-001 | Uspješna prijava sa validnim podacima | login.spec.ts |
+| TC-002 | Prijava sa neispravnom lozinkom | login.spec.ts |
+| TC-003 | Dodavanje novog zaposlenika u PIM-u | pim.spec.ts |
+| TC-004 | Pretraga zaposlenika po imenu | pim.spec.ts |
+| TC-007 | Podnošenje zahtjeva za godišnji odmor | leave.spec.ts |
+| TC-009 | Odjava iz aplikacije | login.spec.ts |
+| TC-010 | Brisanje zaposlenika | pim.spec.ts |
+| TC-013 | Onboarding: Buzz objava dobrodošlice, lajk i komentar novog korisnika | onboarding.spec.ts |
+| TC-014 | Kreiranje timesheeta za novog zaposlenika (projekt Apache, aktivnost Implementation) | onboarding.spec.ts |
+
+### Onboarding scenarij (TC-013 / TC-014)
+1. Admin kreira zaposlenika sa Create Login Details (jedinstveni Employee ID, username, lozinka) i odmah mu kreira timesheet.
+2. Admin objavljuje poruku dobrodošlice na Buzz feedu i odjavljuje se.
+3. Novi korisnik se prijavljuje, lajkuje objavu dobrodošlice i ispod nje ostavlja komentar.
+
+## Pokretanje lokalno
 
 ```bash
 npm install
 npx playwright install --with-deps chromium
+
+npm test                  # svi testovi
+npm run test:smoke        # samo @smoke testovi
+npm run test:headed       # sa vidljivim preglednikom
+npm run test:ui           # Playwright UI mod
+npm run test:report       # otvara HTML izvještaj
 ```
 
-## Pokretanje testova
+Pokretanje jedne datoteke (Windows napomena: `npm test <datoteka>` ne prosljeđuje argumente):
 
 ```bash
-# Svi testovi
-npm test
-
-# Uz prikaz pregledača (debug način)
-npm run test:headed
-
-# Samo smoke testovi
-npm run test:smoke
-
-# Interaktivni UI mod
-npm run test:ui
-
-# Pregled HTML izvještaja nakon izvršavanja
-npm run test:report
+npx playwright test tests/onboarding.spec.ts --headed
 ```
 
-## CI/CD
+## CI/CD pipeline
 
-Testovi se automatski izvršavaju putem GitHub Actions pri svakom `push` na `main` granu i pri svakom `pull request`-u (vidi `.github/workflows/playwright.yml`). Izvještaji (HTML, JUnit, screenshot-ovi, video zapisi neuspjelih testova) čuvaju se kao artefakti 14 dana.
+Workflow `.github/workflows/playwright.yml` se pokreće na `push`, `pull_request` i ručno (`workflow_dispatch`):
 
-## Automatska evidencija rezultata (test-history.csv / run-history.csv)
+1. instalacija zavisnosti i Chromiuma,
+2. izvršavanje svih testova (`continue-on-error`, da se izvještaji uvijek generišu),
+3. upis rezultata u CSV historiju (`scripts/record-history.js`),
+4. automatski commit CSV datoteka (`permissions: contents: write`),
+5. upload artefakata: `playwright-report` (HTML) i `junit-report` (14 dana).
 
-Nakon svakog izvršavanja u CI/CD pipeline-u, skripta `scripts/record-history.js` automatski:
+Napomena: pošto pipeline sam commit-a CSV historiju, prije svakog `git push` uradite `git pull --rebase`.
 
-1. Pročita `results/results.json` (JSON izvještaj koji Playwright sam generiše)
-2. Dopiše po jedan red za **svaki testni slučaj** u `test-history.csv` (datum, ID testa, status, broj pokušaja, trajanje)
-3. Dopiše jedan sažeti red za **cijeli run** u `run-history.csv` (ukupno/prošlo/palo/flaky/trajanje)
-4. Pipeline sam commit-uje ta dva CSV fajla nazad u repozitorij (`chore: automatski upis rezultata testiranja`)
+## Izvještaji i artefakti
 
-Rezultat: nakon nekoliko push-eva, `test-history.csv` i `run-history.csv` u tvom repozitoriju postaju **žива, rastuća evidencija** — otvoriš ih direktno na GitHub-u (renderuju se kao tabela) ili ih preuzmeš i otvoriš u Excelu/Google Sheets-u. Ne treba ništa ručno upisivati za automatizovane testove.
+- HTML izvještaj, JUnit XML i JSON (`playwright.config.ts`)
+- trace, screenshot i video za neuspjele testove
+- historija izvršavanja: `run-history.csv` i `test-history.csv`
 
-Da to isto uradiš i lokalno, nakon `npm test` pokreni:
-```bash
-npm run record:history
-```
+## Napomene o demo instanci
 
-**Napomena:** ovo je namjerno jednostavan CSV pristup (bez vanjskih biblioteka), a ne direktan upis u `.xlsx` — CSV se pouzdano generiše iz CI okruženja i lako se otvara u bilo kom alatu za tabele.
-
-## Pokriveni testni slučajevi
-
-| ID     | Naziv                                   | Fajl              |
-|--------|------------------------------------------|-------------------|
-| TC-001 | Uspješna prijava sa validnim podacima     | login.spec.ts     |
-| TC-002 | Prijava sa neispravnom lozinkom           | login.spec.ts     |
-| TC-003 | Dodavanje novog zaposlenika u PIM modulu  | pim.spec.ts       |
-| TC-004 | Pretraga zaposlenika po imenu             | pim.spec.ts       |
-| TC-007 | Podnošenje zahtjeva za godišnji odmor     | leave.spec.ts     |
-| TC-009 | Odjava iz aplikacije                      | login.spec.ts     |
-| TC-010 | Brisanje zaposlenika iz sistema           | pim.spec.ts       |
-
-Napomena: TC-005, TC-006, TC-008, TC-011, TC-012 ostaju u opsegu ručnog testiranja (vidi seminarski rad, poglavlje 9.1).
+Javna demo instanca je dijeljena, povremeno se resetuje i može biti spora, zato konfiguracija koristi duže timeoute
+(test 180 s, akcija 30 s, navigacija 60 s) te 2 ponovna pokušaja i 2 workera u CI okruženju. Autocomplete polja
+(Vue komponente) zahtijevaju `pressSequentially` umjesto `fill()`. Politika lozinke: najmanje 15 znakova ILI
+najmanje 8 znakova uz broj i malo slovo.

@@ -25,7 +25,8 @@ export class PimPage extends BasePage {
     this.firstNameInput = page.locator('input[name="firstName"]');
     this.lastNameInput = page.locator('input[name="lastName"]');
     // Employee ID polje je jedino input.oxd-input bez name atributa na Add Employee formi
-    this.employeeIdInput = page.locator('input.oxd-input:not([name])');
+    //this.employeeIdInput = page.locator('input.oxd-input:not([name])');
+    this.employeeIdInput = page.locator('.oxd-input-group').filter({ has: page.getByText('Employee Id', { exact: true }) }).locator('input');
     this.saveButton = page.getByRole('button', { name: 'Save' });
     this.employeeNameSearchInput = page.getByPlaceholder('Type for hints...').first();
     this.searchButton = page.getByRole('button', { name: 'Search' });
@@ -165,9 +166,41 @@ export class PimPage extends BasePage {
   }
 
   async searchEmployee(name: string) {
-    await this.employeeNameSearchInput.fill(name);
+    // Polje je autocomplete (Vue): fill() ne pokrece listu prijedloga,
+    // pa kucamo slovo po slovo, cekamo listu i biramo prvi prijedlog.
+    await this.employeeNameSearchInput.click();
+    await this.employeeNameSearchInput.pressSequentially(name, { delay: 80 });
+    await this.page.waitForTimeout(1500);
+    // Preskoci privremene stavke "Searching...." i "No Records Found"
+    const option = this.page
+      .locator('.oxd-autocomplete-option')
+      .filter({ hasNotText: /Searching|No Records/i })
+      .first();
+    // Cekaj ILI stvarni prijedlog ILI poruku da nema rezultata (npr. obrisan zaposlenik)
+    const noMatch = this.page.locator('.oxd-autocomplete-dropdown').getByText(/No Records Found/i);
+    const outcome = await Promise.race([
+      option.waitFor({ state: 'visible', timeout: 20000 }).then(() => 'option'),
+      noMatch.waitFor({ state: 'visible', timeout: 20000 }).then(() => 'none'),
+    ]).catch(() => 'none');
+    try {
+      if (outcome === 'none') throw new Error('nema prijedloga');
+      await option.hover();
+      await option.click();
+      await this.page.waitForTimeout(500);
+      // Ako klik nije stvarno izabrao stavku (u polju je ostao samo upisani tekst),
+      // izaberi prijedlog tipkovnicom.
+      if ((await this.employeeNameSearchInput.inputValue()).trim() === name) {
+        await this.employeeNameSearchInput.click();
+        await this.page.keyboard.press('ArrowDown');
+        await this.page.keyboard.press('Enter');
+        await this.page.waitForTimeout(500);
+      }
+    } catch {
+      // nema prijedloga - nastavi pretragu sa upisanim tekstom
+    }
     await this.searchButton.click();
     await this.page.waitForLoadState('networkidle');
+    await this.page.waitForTimeout(1000);
   }
 
   /**
