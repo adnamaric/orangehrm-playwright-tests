@@ -24,9 +24,13 @@ test.describe('OrangeHRM – PIM modul', () => {
     );
   });
 
-  test('TC-004: Pretraga zaposlenika po imenu @smoke', async ({ page }) => {
+   test('TC-004: Pretraga zaposlenika po imenu @smoke', async ({ page }) => {
     const pimPage = new PimPage(page);
-    await pimPage.searchEmployee(testData.searchTerm);
+    const uniqueName = `Pretraga${Date.now()}`;
+    await pimPage.addEmployee(uniqueName, 'Test');
+
+    await pimPage.openPimModule();
+    await pimPage.searchEmployee(uniqueName);
     await pimPage.expectResultsFound();
   });
 

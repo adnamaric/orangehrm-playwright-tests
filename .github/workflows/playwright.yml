@@ -1,50 +1,50 @@
 name: Playwright testovi
-
+ 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
+ 
 permissions:
   contents: write
-
+ 
 jobs:
   test:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+ 
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-
+ 
       - name: Instalacija zavisnosti
         run: npm ci
-
+ 
       - name: Instalacija Playwright pregledača
         run: npx playwright install --with-deps chromium
-
+ 
       - name: Pokretanje testova
         run: npx playwright test
         continue-on-error: true
         id: run_tests
-
+ 
       - name: Upisivanje rezultata u test-history.csv i run-history.csv
         if: always()
         run: npm run record:history
-
+ 
       - name: Commit i push ažuriranih CSV tabela nazad u repozitorij
         if: always()
         run: |
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git add test-history.csv run-history.csv
+          git add test-history.csv run-history.csv README.md
           git diff --staged --quiet || git commit -m "chore: automatski upis rezultata testiranja [skip ci]"
           git push
-
+ 
       - name: Provjera da li su testovi zaista prošli
         if: always()
         run: |
@@ -52,7 +52,7 @@ jobs:
             echo "Testovi nisu svi prošli - vidi 'Pokretanje testova' korak iznad."
             exit 1
           fi
-
+ 
       - name: Objavljivanje HTML izvještaja
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,7 +60,7 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
-
+ 
       - name: Objavljivanje JUnit izvještaja
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,3 +68,4 @@ jobs:
           name: junit-report
           path: results/
           retention-days: 14
+ 

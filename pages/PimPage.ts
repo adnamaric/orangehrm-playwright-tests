@@ -211,9 +211,10 @@ export class PimPage extends BasePage {
   async hasResults(): Promise<boolean> {
     const noRecords = this.page.getByText('No Records Found');
     await Promise.race([
-      this.tableRows.first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {}),
-      noRecords.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {}),
+      this.tableRows.first().waitFor({ state: 'visible', timeout: 20000 }).catch(() => {}),
+      noRecords.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {}),
     ]);
+	
     return (await this.tableRows.count()) > 0;
   }
 
