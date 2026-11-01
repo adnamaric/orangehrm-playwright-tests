@@ -1,8 +1,5 @@
 # OrangeHRM – Automatizirani testni projekat (Playwright + TypeScript)
 
-Seminarski rad iz predmeta **Obezbjeđenje kvaliteta softvera**
-Univerzitet „Džemal Bijedić“ u Mostaru, Fakultet informacijskih tehnologija
-Student: **Adna Marić (IM240005)** · Mentor: **Ahmet Mulalić**
 
 [![Playwright Tests](../../actions/workflows/playwright.yml/badge.svg)](../../actions/workflows/playwright.yml)
 
