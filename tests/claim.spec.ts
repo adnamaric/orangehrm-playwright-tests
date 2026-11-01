@@ -14,6 +14,7 @@ const password = 'Test@12345678!';
 /** Prijava sa ponovnim pokušajima: demo baza novog korisnika nekad vidi tek nakon nekoliko sekundi. */
 async function loginWithRetry(loginPage: LoginPage, page: any, user: string, pass: string) {
   for (let attempt = 1; attempt <= 4; attempt++) {
+    await page.context().clearCookies(); // odjavi sesiju prije svakog pokušaja
     await page.waitForTimeout(attempt === 1 ? 3000 : 8000);
     await loginPage.goto('/web/index.php/auth/login');
     await loginPage.login(user, pass);

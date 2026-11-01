@@ -41,7 +41,9 @@ test.describe('OrangeHRM – PIM modul', () => {
     // (umjesto da zavisi od TC-003), kako bi izbjegao "race condition" kada se
     // testovi izvršavaju paralelno u više workera.
     const uniqueName = `ZaBrisanje${Date.now()}`;
-    await pimPage.addEmployee(uniqueName, 'Test');
+	const uniqueId = String(Date.now() % 100000); // novi ID pri svakom pokretanju
+    await pimPage.addEmployee(uniqueName, 'Test', uniqueId);
+
 
     await pimPage.openPimModule();
     await pimPage.searchEmployee(uniqueName);
