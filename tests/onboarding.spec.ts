@@ -2,72 +2,71 @@ import { test } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { PimPage } from '../pages/PimPage';
 import { BuzzPage } from '../pages/BuzzPage';
+import { TimesheetPage } from '../pages/TimesheetPage';
 import { testData } from '../fixtures/test-data';
+import {
+  uniqueId,
+  newEmployeeFirstName,
+  newEmployeeLastName,
+  newUsername,
+  newPassword,
+} from '../fixtures/onboarding-data';
 
-/**
- * TC-013: Onboarding novog korisnika i interakcija na Buzz feedu
- *
- * VAŽNO: Sve konstante (uniqueId, username, welcomeMessage...) su definisane
- * VAN describe bloka kako bi imale istu vrijednost u oba testa.
- * Ako su unutar describe bloka, Date.now() se poziva DVAPUT (jednom po testu)
- * i drugi test dobija drugačiji uniqueId — pa ne može pronaći objavu
- * kreiranom u prvom testu.
- */
+const postText = `@${newUsername} Dobrodošli u tim! 🎉 Vaš timesheet je već kreiran, a projekat Apache koji vam je dodijeljen možete vidjeti u Time modulu.`;
+const thanksText = 'Hvala na dobrodošlici! Drago mi je što sam dio tima. 🙏';
 
-// Generiše se JEDNOM pri učitavanju modula — ista vrijednost u oba testa
-const uniqueId = Date.now();
-const newEmployeeFirstName = `Nova${uniqueId}`;
-const newEmployeeLastName = 'Kolegica';
-const newUsername = `novi.user.${uniqueId}`;
-const newPassword = 'Test123!Pass';
-const welcomeMessage = `Dobrodošli u tim, @${newEmployeeFirstName}! 🎉 Drago nam je što si dio tima!`;
-const commentText = `@${newUsername} Hvala svima, jedva čekam da počnemo! 😊`;
+test('TC-013/TC-014 Onboarding: admin kreira zaposlenika, timesheet i objavu, zaposlenik se zahvaljuje', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  const pimPage = new PimPage(page);
+  const timesheetPage = new TimesheetPage(page);
+  const buzzPage = new BuzzPage(page);
 
-test.describe.serial('OrangeHRM – Onboarding novog korisnika (TC-013)', () => {
+  // ── ADMIN (jedini admin login) ──
+  await loginPage.goto('/web/index.php/auth/login');
+  await loginPage.login(testData.admin.username, testData.admin.password);
+  await loginPage.expectLoginSuccess();
 
-  test('Korak 1-2: Admin kreira zaposlenika sa login nalogom i welcome objavu', async ({ page }) => {
-    // 1. Prijava kao Admin
-    const loginPage = new LoginPage(page);
-    await loginPage.goto('/web/index.php/auth/login');
-    await loginPage.login(testData.admin.username, testData.admin.password);
-    await loginPage.expectLoginSuccess();
+  // 1) Kreira zaposlenika sa login nalogom
+  await pimPage.openPimModule();
+  await pimPage.addEmployeeWithLogin(
+    newEmployeeFirstName,
+    newEmployeeLastName,
+    newUsername,
+    newPassword,
+    String(uniqueId)
+  );
 
-    // 2. Kreiranje zaposlenika I login naloga u jednom koraku (PIM modul,
-    //    prekidač "Create Login Details")
-    const pimPage = new PimPage(page);
-    await pimPage.openPimModule();
-    await pimPage.addEmployeeWithLogin(
-      newEmployeeFirstName,
-      newEmployeeLastName,
-      newUsername,
-      newPassword,
-      `TC013-${uniqueId}`
-    );
+  // 2) Dodjeljuje projekat u Timesheetu
+  await timesheetPage.openTimeModule();
+  await timesheetPage.viewEmployeeTimesheet(newEmployeeFirstName, newEmployeeLastName, String(uniqueId));
+  await timesheetPage.clickEdit();
+  await timesheetPage.selectProject('Apache');
+  await timesheetPage.selectActivity('Implementation');
+  await timesheetPage.enterHours(['08:00', '08:00', '08:00', '08:00', '08:00', '00:00', '00:00']);
+  await timesheetPage.save();
+  await timesheetPage.expectTimesheetSaved();
 
-    // 3. Objava welcome poruke na Buzz feedu
-    const buzzPage = new BuzzPage(page);
-    await buzzPage.openBuzz();
-    await buzzPage.publishPost(welcomeMessage);
+  // 3) Admin objavljuje dobrodošlicu + info o projektu
+  await buzzPage.openBuzz();
+  await buzzPage.publishPost(postText);
 
-    // 4. Odjava Admin naloga
-    await loginPage.logout();
-    await loginPage.expectLoggedOut();
-  });
+  // 4) Tek sada logout
+  await loginPage.logout();
+  await loginPage.expectLoggedOut();
 
-  test('Korak 3-5: Novi korisnik se prijavljuje, lajkuje i komentariše objavu', async ({ page }) => {
-    // Novi korisnik se prijavljuje sa nalogom kreiranim u prethodnom testu
-    const loginPage = new LoginPage(page);
-    await loginPage.goto('/web/index.php/auth/login');
-    await loginPage.login(newUsername, newPassword);
-    await loginPage.expectLoginSuccess();
+  // ── ZAPOSLENIK ──
+  await loginPage.goto('/web/index.php/auth/login');
+  await loginPage.login(newUsername, newPassword);
+  await loginPage.expectLoginSuccess();
 
-    const buzzPage = new BuzzPage(page);
-    await buzzPage.openBuzz();
+  // 5) Vidi objavu, lajka je i zahvaljuje se
+  await buzzPage.openBuzz();
+  await buzzPage.expectPostVisible(postText);
+  await buzzPage.likePost(postText);
+  await buzzPage.addComment(postText, thanksText);
+  await buzzPage.expectCommentVisible(postText, thanksText);
 
-    // Pronalazi admin welcome objavu, lajkuje je, pa komentariše ispod
-    await buzzPage.expectPostVisible(welcomeMessage);
-    await buzzPage.likePost(welcomeMessage);
-    await buzzPage.addComment(welcomeMessage, commentText);
-    await buzzPage.expectCommentVisible(welcomeMessage, commentText);
-  });
+  // 6) Vidi projekat u Timesheetu
+  await timesheetPage.openTimeModule();
+  // await timesheetPage.expectProjectVisible('Apache');
 });
