@@ -17,3 +17,11 @@ Datum,ID testa,Naziv,Status,Broj pokušaja,Trajanje (s)
 2026-09-07T22:46:52.702Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PAO,3,8.4
 2026-09-07T22:46:52.702Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,7.9
 2026-09-07T22:46:52.702Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,15.9
+2026-11-01T12:02:04.226Z,TC-007,TC-007: Podnošenje zahtjeva za godišnji odmor,PAO,3,41.1
+2026-11-01T12:02:04.226Z,TC-001,TC-001: Uspješna prijava sa validnim podacima @smoke,PROŠAO,1,7.7
+2026-11-01T12:02:04.226Z,TC-002,TC-002: Prijava sa neispravnom lozinkom,PROŠAO,1,9.4
+2026-11-01T12:02:04.226Z,TC-009,TC-009: Odjava iz aplikacije,PROŠAO,1,5.9
+2026-11-01T12:02:04.226Z,TC-013,"TC-013/TC-014 Onboarding: admin kreira zaposlenika, timesheet i objavu, zaposlenik se zahvaljuje",PROŠAO (uz retry),2,55.6
+2026-11-01T12:02:04.226Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PAO,3,9.1
+2026-11-01T12:02:04.226Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,8.2
+2026-11-01T12:02:04.226Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO (uz retry),2,19.2
