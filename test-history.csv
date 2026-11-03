@@ -68,3 +68,4 @@ Datum,ID testa,Naziv,Status,Broj pokušaja,Trajanje (s)
 2026-11-01T19:26:10.016Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PROŠAO,1,11.8
 2026-11-01T19:26:10.016Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,19.5
 2026-11-01T19:26:10.016Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,23.0
+
