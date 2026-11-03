@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+import { RecruitmentPage } from '../pages/RecruitmentPage';
+import { testData } from '../fixtures/test-data';
+ 
+test.describe('OrangeHRM – Recruitment', () => {
+ 
+  test('TC-016: Admin dodaje novu radnu poziciju (vacancy)', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.goto('/web/index.php/auth/login');
+    await loginPage.login(testData.admin.username, testData.admin.password);
+    await loginPage.expectLoginSuccess();
+ 
+    // Jedinstven naziv po izvršavanju, da se pozicije ne sudaraju na dijeljenoj demo instanci
+    const vacancyName = `QA Tester ${Date.now() % 100000}`;
+ 
+    const recruitmentPage = new RecruitmentPage(page);
+    await recruitmentPage.openVacancies();
+    await recruitmentPage.addVacancy(
+      vacancyName,
+      'Account Assistant',
+      'John',
+      '2',
+      'Automatski kreirana pozicija (TC-016).'
+    );
+ 
+    // Nakon snimanja aplikacija otvara formu za uređivanje nove pozicije
+    await expect(page).toHaveURL(/editJobVacancy/, { timeout: 30000 });
+    await expect(recruitmentPage.vacancyNameInput).toHaveValue(vacancyName);
+  });
+});
+ 
