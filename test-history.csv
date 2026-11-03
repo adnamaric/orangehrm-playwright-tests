@@ -79,3 +79,17 @@ Datum,ID testa,Naziv,Status,Broj pokušaja,Trajanje (s)
 2026-11-03T17:17:08.051Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,20.2
 2026-11-03T17:17:08.051Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,25.2
 2026-11-03T17:17:08.051Z,TC-016,TC-016: Admin dodaje novu radnu poziciju (vacancy),PROŠAO,1,12.5
+2026-11-03T19:26:03.620Z,TC-015,"TC-015 Claim: novi zaposlenik predaje zahtjev za smještaj, admin ga vidi u Employee Claims",PROŠAO,1,58.6
+2026-11-03T19:26:03.620Z,TC-007,TC-007: Podnošenje zahtjeva za godišnji odmor,PROŠAO,1,11.7
+2026-11-03T19:26:03.620Z,TC-001,TC-001: Uspješna prijava sa validnim podacima @smoke,PROŠAO,1,3.6
+2026-11-03T19:26:03.620Z,TC-002,TC-002: Prijava sa neispravnom lozinkom,PROŠAO,1,3.5
+2026-11-03T19:26:03.620Z,TC-009,TC-009: Odjava iz aplikacije,PROŠAO,1,7.5
+2026-11-03T19:26:03.620Z,TC-013,"TC-013/TC-014 Onboarding: admin kreira zaposlenika, timesheet i objavu, zaposlenik se zahvaljuje",PROŠAO,1,52.5
+2026-11-03T19:26:03.620Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PROŠAO,1,13.1
+2026-11-03T19:26:03.620Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,19.9
+2026-11-03T19:26:03.620Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,25.1
+2026-11-03T19:26:03.620Z,TC-016,TC-016/TC-017 Recruitment: admin dodaje poziciju i kandidata za tu poziciju,PROŠAO,1,23.1
+2026-11-03T19:26:03.620Z,TC-018,TC-018 Recruitment: admin pronalazi kandidata i klikne Shortlist,PROŠAO,1,63.0
+2026-11-03T19:26:03.620Z,TC-019,TC-019 Recruitment: admin pronalazi kandidata i označava interview kao prošao,PROŠAO,1,15.6
+2026-11-03T19:26:03.620Z,TC-020,TC-020 Recruitment: admin pronalazi kandidata i nudi mu posao (Offer Job),PROŠAO,1,15.7
+2026-11-03T19:26:03.620Z,TC-021,TC-021 Recruitment: admin pronalazi kandidata i zapošljava ga (Hire),PROŠAO,1,18.7
