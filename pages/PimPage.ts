@@ -221,7 +221,44 @@ export class PimPage extends BasePage {
   async expectResultsFound() {
     expect(await this.hasResults(), 'Očekivan je barem jedan red sa podacima u tabeli').toBe(true);
   }
+async openAddEmployeeForm() {
+    await this.addEmployeeButton.click();
+    await this.page.waitForLoadState('domcontentloaded');
+    await this.firstNameInput.waitFor({ state: 'visible' });
+  }
 
+  /** Unosi vrijednost u First Name i izlazi iz polja da se pokrene validacija. */
+  async enterFirstName(value: string) {
+    await this.firstNameInput.fill(value);
+    await this.lastNameInput.click();
+  }
+
+  /** Unosi vrijednost u Employee Id i izlazi iz polja da se pokrene validacija. */
+  async enterEmployeeId(value: string) {
+    await this.employeeIdInput.click({ clickCount: 3 });
+    await this.employeeIdInput.fill(value);
+    await this.firstNameInput.click();
+  }
+  /** Unosi vrijednost i izlazi iz polja (Tab) da se pokrene validacija. */
+  async fillAndBlur(input: Locator, value: string) {
+    await input.fill(value);
+    await input.press('Tab');
+  }
+
+  /** Uključuje "Create Login Details" i vraća polja username i password. */
+  async openLoginDetails() {
+    await this.enableCreateLoginDetails();
+    const username = this.page.locator('input[autocomplete="off"]').first();
+    await username.waitFor({ state: 'visible', timeout: 10000 });
+    const password = this.page.locator('input[type="password"]').first();
+    return { username, password };
+  }
+  /** Poruka greške najbližeg polja (najbliži .oxd-input-group iznad inputa). */
+  fieldError(input: Locator): Locator {
+    return input
+      .locator('xpath=ancestor::div[contains(@class,"oxd-input-group")][1]')
+      .locator('.oxd-input-field-error-message');
+  }
   async deleteFirstResult() {
     await this.checkboxFirstRow.click();
     await expect(this.deleteSelectedButton).toBeVisible({ timeout: 10000 });

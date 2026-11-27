@@ -55,4 +55,69 @@ test.describe('OrangeHRM – PIM modul', () => {
     const stillExists = await pimPage.hasResults();
     expect(stillExists, 'Zaposlenik bi trebao biti obrisan i više se ne prikazivati').toBe(false);
   });
+  
+  // ---- Analiza graničnih vrijednosti (forma Add Employee) ----
+  // message = očekivana poruka greške; null = vrijednost mora biti prihvaćena
+  type Boundary = { length: number; message: RegExp | null };
+  const anyLengthError = /Should (not exceed|have at least)/i;
+
+  async function expectBoundaries(
+    pimPage: PimPage, input: Locator, cases: Boundary[], charFor: (n: number) => string
+  ) {
+    for (const { length, message } of cases) {
+      await pimPage.fillAndBlur(input, charFor(length));
+      const error = pimPage.fieldError(input);
+      if (message === null) {
+        await expect(error.filter({ hasText: anyLengthError }),
+          `${length} znakova treba biti prihvaćeno`).toHaveCount(0);
+      } else {
+        await expect(error.filter({ hasText: message }),
+          `${length} znakova treba biti odbijeno`).toBeVisible();
+      }
+    }
+  }
+
+  test('TC-022: Granična dužina imena i prezimena (30 i 31 znak)', async ({ page }) => {
+    const pimPage = new PimPage(page);
+    await pimPage.openAddEmployeeForm();
+    const cases: Boundary[] = [
+      { length: 1, message: null },
+      { length: 30, message: null },
+      { length: 31, message: /Should not exceed 30 characters/i },
+    ];
+    await expectBoundaries(pimPage, pimPage.firstNameInput, cases, n => 'A'.repeat(n));
+    await expectBoundaries(pimPage, pimPage.lastNameInput, cases, n => 'A'.repeat(n));
+  });
+
+  test('TC-023: Granična dužina Employee Id (10 i 11 znakova)', async ({ page }) => {
+    const pimPage = new PimPage(page);
+    await pimPage.openAddEmployeeForm();
+    await expectBoundaries(pimPage, pimPage.employeeIdInput, [
+      { length: 10, message: null },
+      { length: 11, message: /Should not exceed 10 characters/i },
+    ], n => '1'.repeat(n));
+  });
+
+  test('TC-024: Granične dužine korisničkog imena i lozinke', async ({ page }) => {
+    const pimPage = new PimPage(page);
+    await pimPage.openAddEmployeeForm();
+    const { username, password } = await pimPage.openLoginDetails();
+    const anyLengthError = /(not exceed|at least)/i;
+
+    // jedinstveno korisničko ime da provjera "Already exists" ne smeta
+    const unique = 'u' + Math.random().toString(36).slice(2) + Date.now() + 'x'.repeat(60);
+    await expectBoundaries(pimPage, username, [
+      { length: 4, message: /at least 5 characters/i },
+      { length: 5, message: null },
+      { length: 40, message: null },
+      { length: 41, message: /Should not exceed 40 characters/i },
+    ], n => unique.slice(0, n));
+
+    await expectBoundaries(pimPage, password, [
+      { length: 6, message: /Should have at least 7 characters/i },
+      { length: 7, message: null },
+      { length: 64, message: null },
+      { length: 65, message: /Should not exceed 64 characters/i },
+    ], n => 'a'.repeat(n));
+  });
 });
