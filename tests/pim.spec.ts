@@ -120,4 +120,17 @@ test.describe('OrangeHRM – PIM modul', () => {
       { length: 65, message: /Should not exceed 64 characters/i },
     ], n => 'a'.repeat(n));
   });
+  
+   test('TC-026: Ime sa specijalnim znakovima i razmacima (pogađanje grešaka)', async ({ page }) => {
+    const pimPage = new PimPage(page);
+
+    // apostrof, crtica, razmak i dijakritici u jednom imenu
+    const firstName = `Ana Marija-D'Arc${Date.now()}`;
+    const lastName = 'Šimić-Đurić';
+    await pimPage.addEmployee(firstName, lastName);
+
+    await pimPage.openPimModule();
+    await pimPage.searchEmployee(firstName);
+    await pimPage.expectResultsFound();
+  });
 });

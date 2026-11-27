@@ -27,4 +27,22 @@ test.describe('OrangeHRM – Autentifikacija', () => {
     await loginPage.logout();
     await loginPage.expectLoggedOut();
   });
+  
+   test('TC-025: Tabela odlučivanja za prijavu (pogrešan username, lozinka ili oboje)', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    const cases = [
+      { opis: 'pogrešan username, ispravna lozinka', username: 'AdminPogresan', password: testData.admin.password },
+      { opis: 'ispravan username, pogrešna lozinka', username: testData.admin.username, password: 'PogresnaLozinka123' },
+      { opis: 'pogrešan username i pogrešna lozinka', username: 'AdminPogresan', password: 'PogresnaLozinka123' },
+    ];
+
+    for (const c of cases) {
+      await test.step(c.opis, async () => {
+        await loginPage.goto('/web/index.php/auth/login');
+        await loginPage.login(c.username, c.password);
+        await loginPage.expectInvalidCredentials();
+      });
+    }
+  });
 });
