@@ -146,3 +146,22 @@ Datum,ID testa,Naziv,Status,Broj pokušaja,Trajanje (s)
 2026-11-27T20:04:23.534Z,TC-019,TC-019 Recruitment: admin pronalazi kandidata i označava interview kao prošao,PROŠAO,1,15.3
 2026-11-27T20:04:23.534Z,TC-020,TC-020 Recruitment: admin pronalazi kandidata i nudi mu posao (Offer Job),PROŠAO,1,15.2
 2026-11-27T20:04:23.534Z,TC-021,TC-021 Recruitment: admin pronalazi kandidata i zapošljava ga (Hire),PROŠAO,1,19.5
+2026-11-27T20:20:39.895Z,TC-015,"TC-015 Claim: novi zaposlenik predaje zahtjev za smještaj, admin ga vidi u Employee Claims",PROŠAO,1,55.3
+2026-11-27T20:20:39.895Z,TC-007,TC-007: Podnošenje zahtjeva za godišnji odmor,PROŠAO,1,11.1
+2026-11-27T20:20:39.895Z,TC-001,TC-001: Uspješna prijava sa validnim podacima @smoke,PROŠAO,1,4.0
+2026-11-27T20:20:39.895Z,TC-002,TC-002: Prijava sa neispravnom lozinkom,PROŠAO,1,3.9
+2026-11-27T20:20:39.895Z,TC-009,TC-009: Odjava iz aplikacije,PROŠAO,1,5.3
+2026-11-27T20:20:39.895Z,TC-025,"TC-025: Tabela odlučivanja za prijavu (pogrešan username, lozinka ili oboje)",PROŠAO,1,8.0
+2026-11-27T20:20:39.895Z,TC-013,"TC-013/TC-014 Onboarding: admin kreira zaposlenika, timesheet i objavu, zaposlenik se zahvaljuje",PROŠAO,1,50.1
+2026-11-27T20:20:39.895Z,TC-003,TC-003: Dodavanje novog zaposlenika u PIM modulu,PROŠAO,1,11.9
+2026-11-27T20:20:39.895Z,TC-004,TC-004: Pretraga zaposlenika po imenu @smoke,PROŠAO,1,19.6
+2026-11-27T20:20:39.895Z,TC-010,TC-010: Brisanje zaposlenika iz sistema,PROŠAO,1,24.2
+2026-11-27T20:20:39.895Z,TC-022,TC-022: Granična dužina imena i prezimena (30 i 31 znak),PROŠAO,1,8.0
+2026-11-27T20:20:39.895Z,TC-023,TC-023: Granična dužina Employee Id (10 i 11 znakova),PROŠAO,1,8.2
+2026-11-27T20:20:39.895Z,TC-024,TC-024: Granične dužine korisničkog imena i lozinke,PROŠAO,1,11.8
+2026-11-27T20:20:39.895Z,TC-026,TC-026: Ime sa specijalnim znakovima i razmacima (pogađanje grešaka),PROŠAO,1,20.5
+2026-11-27T20:20:39.895Z,TC-016,TC-016/TC-017 Recruitment: admin dodaje poziciju i kandidata za tu poziciju,PROŠAO,1,24.3
+2026-11-27T20:20:39.895Z,TC-018,TC-018 Recruitment: admin pronalazi kandidata i klikne Shortlist,PROŠAO,1,72.0
+2026-11-27T20:20:39.895Z,TC-019,TC-019 Recruitment: admin pronalazi kandidata i označava interview kao prošao,PROŠAO,1,17.3
+2026-11-27T20:20:39.895Z,TC-020,TC-020 Recruitment: admin pronalazi kandidata i nudi mu posao (Offer Job),PROŠAO,1,17.6
+2026-11-27T20:20:39.895Z,TC-021,TC-021 Recruitment: admin pronalazi kandidata i zapošljava ga (Hire),PROŠAO,1,20.7
