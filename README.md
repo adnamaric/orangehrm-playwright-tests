@@ -18,40 +18,51 @@ orangehrm-playwright-tests/
 ├── pages/                             # Page Object klase
 │   ├── BasePage.ts                    # Zajedničke metode (navigacija, klik, čekanje)
 │   ├── LoginPage.ts
-│   ├── PimPage.ts                     # Zaposlenici (dodavanje, pretraga, brisanje, Create Login Details)
+│   ├── PimPage.ts                     # Zaposlenici (dodavanje, pretraga, brisanje, Create Login Details, granične vrijednosti)
 │   ├── LeavePage.ts
 │   ├── UserManagementPage.ts
 │   ├── BuzzPage.ts                    # Objave, lajkovi, komentari
 │   ├── TimesheetPage.ts               # Kreiranje i uređivanje timesheeta
-│   └── ClaimPage.ts                   # Claim: Submit Claim, My Claims, Employee Claims, odobravanje
+│   ├── ClaimPage.ts                   # Claim: Submit Claim, My Claims, Employee Claims, odobravanje
+│   └── RecruitmentPage.ts             # Recruitment: pozicije, kandidati, promjena statusa
 ├── tests/
 │   ├── login.spec.ts                  # TC-001, TC-002, TC-009
-│   ├── pim.spec.ts                    # TC-003, TC-004, TC-010
+│   ├── pim.spec.ts                    # TC-003, TC-004, TC-010, TC-022, TC-023, TC-024
 │   ├── leave.spec.ts                  # TC-007
 │   ├── onboarding.spec.ts             # TC-013 / TC-014 (objedinjeni scenarij u jednom testu)
-│   └── claim.spec.ts                  # TC-015 (zahtjev za smještaj, odobravanje)
+│   ├── claim.spec.ts                  # TC-015 (zahtjev za smještaj, odobravanje)
+│   └── recruitment.spec.ts            # TC-016 do TC-021 (Recruitment tok)
 ├── scripts/record-history.js          # Upisuje rezultate u CSV historiju
 ├── playwright.config.ts
 └── package.json
 ```
 
-U projektu je ukupno **9 automatiziranih testova u 5 datoteka**, koji pokrivaju **10 testnih slučajeva**
-(TC-001, TC-002, TC-003, TC-004, TC-007, TC-009, TC-010, TC-013, TC-014, TC-015).
+U projektu je ukupno **17 automatiziranih testova u 6 datoteka**, koji pokrivaju **19 testnih slučajeva**
+(TC-001 do TC-004, TC-007, TC-009, TC-010, TC-013 do TC-024). Preostalih 5 slučajeva
+(TC-005, TC-006, TC-008, TC-011, TC-012) izvodi se ručno.
 
 ## Pokrivenost testnih slučajeva
 
 | TC | Opis | Datoteka |
 |----|------|----------|
-| TC-001 | Uspješna prijava sa validnim podacima | login.spec.ts |
+| TC-001 | Uspješna prijava sa validnim podacima (@smoke) | login.spec.ts |
 | TC-002 | Prijava sa neispravnom lozinkom | login.spec.ts |
 | TC-003 | Dodavanje novog zaposlenika u PIM-u | pim.spec.ts |
-| TC-004 | Pretraga zaposlenika po imenu | pim.spec.ts |
+| TC-004 | Pretraga zaposlenika po imenu (@smoke) | pim.spec.ts |
 | TC-007 | Podnošenje zahtjeva za godišnji odmor | leave.spec.ts |
 | TC-009 | Odjava iz aplikacije | login.spec.ts |
 | TC-010 | Brisanje zaposlenika | pim.spec.ts |
 | TC-013 | Onboarding: Buzz objava dobrodošlice, lajk i komentar novog korisnika | onboarding.spec.ts |
 | TC-014 | Kreiranje timesheeta za novog zaposlenika (projekt Apache, aktivnost Implementation) | onboarding.spec.ts |
 | TC-015 | Claim: zaposlenik predaje zahtjev za smještaj (Accommodation, 300 USD), admin ga odobrava (status Paid) | claim.spec.ts |
+| TC-016 / TC-017 | Recruitment: admin dodaje poziciju i kandidata za tu poziciju | recruitment.spec.ts |
+| TC-018 | Recruitment: pronalazak kandidata i Shortlist | recruitment.spec.ts |
+| TC-019 | Recruitment: interview označen kao prošao | recruitment.spec.ts |
+| TC-020 | Recruitment: kandidatu se nudi posao (Offer Job) | recruitment.spec.ts |
+| TC-021 | Recruitment: kandidat se zapošljava (Hire) | recruitment.spec.ts |
+| TC-022 | Granična dužina imena i prezimena (30 i 31 znak) | pim.spec.ts |
+| TC-023 | Granična dužina Employee Id (10 i 11 znakova) | pim.spec.ts |
+| TC-024 | Granične dužine korisničkog imena (5 / 40) i lozinke (7 / 64) | pim.spec.ts |
 
 ### Claim scenarij (TC-015)
 1. Admin kreira zaposlenika sa login nalogom i odjavljuje se.
@@ -62,6 +73,15 @@ U projektu je ukupno **9 automatiziranih testova u 5 datoteka**, koji pokrivaju 
 1. Admin kreira zaposlenika sa Create Login Details (jedinstveni Employee ID, username, lozinka) i odmah mu kreira timesheet.
 2. Admin objavljuje poruku dobrodošlice na Buzz feedu i odjavljuje se.
 3. Novi korisnik se prijavljuje, lajkuje objavu dobrodošlice i ispod nje ostavlja komentar.
+
+### Recruitment scenarij (TC-016 do TC-021)
+Tok kandidata od prijave do zapošljavanja: dodavanje pozicije i kandidata, Shortlist, Interview (Pass), Offer Job i Hire.
+Svaki korak je zaseban test, a status kandidata se provjerava nakon svake promjene.
+
+### Granične vrijednosti (TC-022 do TC-024)
+Testovi provjeravaju maksimalnu dužinu polja u formi Add Employee: ime i prezime (30), Employee Id (10),
+korisničko ime (min 5, max 40) i lozinka (min 7, max 64). Za svako polje se provjerava vrijednost na granici
+(prihvaćena) i neposredno izvan nje (odbijena uz poruku o grešci).
 
 ## Pokretanje lokalno
 
@@ -82,7 +102,9 @@ Pokretanje jedne datoteke (Windows napomena: `npm test <datoteka>` ne prosljeđu
 npx playwright test tests/onboarding.spec.ts --headed
 ```
 
-Za stabilnije lokalno izvršavanje na dijeljenoj demo instanci koristi se jedan worker: `npx playwright test --workers=1`.
+Za stabilnije izvršavanje na dijeljenoj demo instanci koristi se najviše 2 workera:
+`npx playwright test --workers=2`. Veći paralelizam opterećuje demo server i uzrokuje
+nasumične padove (npr. istek čekanja pri prijavi).
 
 ## CI/CD pipeline
 
@@ -107,4 +129,6 @@ Napomena: pošto pipeline sam commit-a CSV historiju, prije svakog `git push` ur
 Javna demo instanca je dijeljena, povremeno se resetuje i može biti spora, zato konfiguracija koristi duže timeoute
 (test 180 s, akcija 30 s, navigacija 60 s) te 2 ponovna pokušaja i 2 workera u CI okruženju. Autocomplete polja
 (Vue komponente) zahtijevaju `pressSequentially` umjesto `fill()`. Politika lozinke: najmanje 15 znakova ILI
-najmanje 8 znakova uz broj i malo slovo.
+najmanje 8 znakova uz broj i malo slovo. Ograničenja polja u formi Add Employee: ime/prezime 30, Employee Id 10,
+korisničko ime 5–40, lozinka 7–64 znaka.
+
