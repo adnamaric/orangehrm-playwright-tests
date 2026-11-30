@@ -1,13 +1,15 @@
 /**
- * Dijeljeni podaci između TC-013 i TC-014.
- * uniqueId se generiše JEDNOM pri učitavanju modula i dijeli se
- * između onboarding.spec.ts i timesheet.spec.ts.
+ * Dijeljeni podaci za onboarding scenarij (TC-013/TC-014).
+ * uniqueId se generiše jednom pri učitavanju modula i koristi
+ * za kreiranje zaposlenika, korisničkog naloga i timesheeta.
  *
- * NAPOMENA: Ovo znači da TC-013 mora biti izvršen PRIJE TC-014
- * (jer TC-014 koristi zaposlenika kreiranog u TC-013).
- * Playwright ih izvršava abecednim redom fajlova pa je
- * onboarding.spec.ts uvijek prije timesheet.spec.ts — što je ispravno.
+ * TC-013 i TC-014 objedinjeni su u jednom Playwright testu,
+ * pa se svi koraci izvršavaju redom i koriste iste podatke.
+ * Jedinstvenost ID-ja odnosi se na jedno izvršavanje testa;
+ * pri paralelnim ili ponovljenim izvršavanjima može doći do
+ * kolizije, iako je to malo vjerovatno.
  */
+
 export const uniqueId = Date.now() % 100000; // 5-6 cifara, uvijek jedinstven
 export const newEmployeeFirstName = 'Adna';
 export const newEmployeeLastName = 'Marić';
