@@ -39,8 +39,7 @@ orangehrm-playwright-tests/
 ```
  
 U projektu je ukupno **19 automatiziranih testova u 6 datoteka**, koji pokrivaju **21 testni slučaj**
-(TC-001 do TC-004, TC-007, TC-009, TC-010, TC-013 do TC-026). Preostalih 5 slučajeva
-(TC-005, TC-006, TC-008, TC-011, TC-012) izvodi se ručno.
+(TC-001 do TC-004, TC-007, TC-009, TC-010, TC-013 do TC-026). Preostalih 5 slučajeva (TC-005, TC-008, TC-011, TC-012, TC-027) izvodi se ručno.
  
 ## Pokrivenost testnih slučajeva
  
